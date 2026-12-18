@@ -1,0 +1,18 @@
+Delivery complaints about damage: test 17 of 30, training 3 of 96 (keyword search)
+lstm: finds 2% of damage complaints and 31% of other delivery complaints; 65 reviews wrong for every seed
+distilbert: finds 8% of damage complaints and 46% of other delivery complaints; 52 reviews wrong for every seed
+
+Share of each topic
+            training  test
+label                     
+delivery        0.11   0.2
+quality         0.50   0.2
+wrong_item      0.10   0.2
+price           0.06   0.2
+positive        0.23   0.2
+
+Share of words unknown to the LSTM
+       validation  test
+kk           0.26  0.31
+ru           0.18  0.27
+mixed        0.32  0.32

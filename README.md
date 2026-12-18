@@ -11,7 +11,7 @@ Input: one product review in Kazakh, Russian or a mix. Output: one of 5 topics.
 0.477 ± 0.033 and the LSTM 0.392 ± 0.009 (mean and standard deviation of 3 seeds).
 Both do much worse than on validation data, see [Results](#results).
 
-[Demo](demo.ipynb) · [Trained weights](https://github.com/Conqueror321/kazakh-russian-review-topics/releases/tag/v1.0) · [Error analysis](results/error_analysis.md) · [All runs](results/experiments.csv)
+[Report](report/report.pdf) · [Slides](report/slides.pdf) · [Demo](demo.ipynb) · [Trained weights](https://github.com/Conqueror321/kazakh-russian-review-topics/releases/tag/v1.0) · [Error analysis](results/error_analysis.md) · [All runs](results/experiments.csv)
 
 ## Labeling rules
 
@@ -202,7 +202,8 @@ until `data/test/test.csv` is on GitHub.
 ```
 
 `metrics.py` needs only the saved files in `results/test_predictions`, not a model.
-Its output is in `results/metrics.txt`.
+Its output is in `results/metrics.txt`. `src/error_stats.py` computes the numbers
+used in the error analysis, its output is in `results/error_stats.txt`.
 
 To try a new review, run the single code cell in `demo.ipynb`. It downloads the
 weights (541 MB) on the first run:

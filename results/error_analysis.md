@@ -7,6 +7,7 @@ classified wrongly by all three seeds. The predicted column lists seeds 1, 2 and
 were broken, spilled, wet or crushed on the way. DistilBERT finds 8% of them and 46%
 of the other delivery complaints. Both figures are averages over three seeds. A keyword
 search finds only 3 such reviews among the 96 delivery complaints in training.
+These numbers come from `src/error_stats.py`.
 
 The causes in the tables are explanations from reading the reviews. They were not
 tested by separate experiments.
