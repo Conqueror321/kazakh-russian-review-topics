@@ -29,9 +29,9 @@ def near_duplicates(left, right):
 
 
 def main():
-    df = pd.read_excel("data/train/train_review.xlsx", dtype=str).rename(columns={"target": "label"})
-    print(f"Not checked by the author yet: {(df['checked'] != 'yes').sum()} of {len(df)}")
-    df = df[df["label"] != "exclude"][["id", "text", "lang", "label"]]
+    df = pd.read_excel("data/train/train_review.xlsx", dtype=str)
+    df = df.rename(columns={"input": "text", "target": "label"})
+    df = df[df["label"] != "exclude"]
     assert df["label"].isin(LABELS).all(), "unknown label in the table"
 
     # stratify keeps the same share of every topic in both parts.

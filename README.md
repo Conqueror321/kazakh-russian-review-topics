@@ -10,9 +10,9 @@ Input: one product review in Kazakh, Russian or a mix. Output: one of 5 topics.
 ## Labeling rules
 
 Written before labeling started. The last nine unclear cases were added or
-refined while the training labels were checked, before any test review was labeled. The
-examples in this section are invented to illustrate the rules; they are not part
-of any split.
+refined while the training labels were checked, before any test review was
+labeled. The examples in this section are invented to illustrate the rules; they
+are not part of any split.
 
 ### Categories
 
@@ -40,7 +40,8 @@ Apply the steps in order and stop at the first one that fits.
    («Ужас»), neutral remarks, questions, complaints only about seller service, and
    reviews in other languages, such as English.
 
-Excluded reviews stay in the collection table, and their number is reported.
+18 of the 1022 training candidates were excluded. The test set has no excluded
+reviews.
 
 ### Unclear cases
 
@@ -91,31 +92,31 @@ are found by keywords, so reviews that describe a problem in unusual words are
 underrepresented.
 
 The source datasets have no topic labels. Topics and languages were added for this
-project by the rules above.
+project by the rules above. They are in `data/train/train_review.xlsx`, where
+`input` is the review and `target` is its topic. `train.csv` and `val.csv` are
+made from this table by `src/split.py`.
 
 The sources do not name review authors, so reviews by one author cannot be
 grouped. Exact and near-exact duplicates are removed.
 
 ## Test set
 
-Collected and labeled by hand, and pushed before any model is trained. It is
-not changed afterwards.
+`data/test/test.csv` has 150 reviews from public product pages on
+[kaspi.kz](https://kaspi.kz), collected on 18 December 2026. They cover 67
+products in 14 categories, with 50 reviews each in Kazakh, Russian and mixed
+language. The author labeled them by the rules above. The file was pushed before
+any model was trained and is not changed afterwards.
 
-- Products that appear in `kaspi_reviews1` are not used: Axis-Y serum, iPhone,
-  cotton pads, the bicycle and Omega-3.
+- None of the training reviews come from this collection. Products that appear in
+  `kaspi_reviews1` are not used: Axis-Y serum, iPhone, cotton pads, the bicycle
+  and Omega-3.
 - `src/check_test.py` rejects any test review that also appears among the training
-  candidates.
-- `text_raw` keeps the review exactly as it was copied.
-- `text` is the version used by the models: site interface text and personal
-  data are removed, spelling mistakes are kept.
-- Reviews are balanced across topics on purpose, so the topic shares in the test
-  set do not show how often each problem occurs on the site.
-
-Check and export the test set:
-
-```
-.venv/bin/python src/check_test.py
-```
+  candidates. `src/split.py` also stops on near-copies.
+- Personal data is removed, spelling mistakes are kept.
+- There are 30 reviews per topic on purpose, so the topic shares in the test set
+  do not show how often each problem occurs on the site.
+- The collection table with links and dates is not published. It is available at
+  the defense.
 
 ## Run
 

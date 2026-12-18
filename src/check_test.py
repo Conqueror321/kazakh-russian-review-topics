@@ -52,7 +52,7 @@ def find_errors(df):
     return errors
 
 
-def main(source="data/private/test_collect.xlsx", target="data/test/test.csv"):
+def main(source="data/private/test_collect_balanced.xlsx", target="data/test/test.csv"):
     df = pd.read_excel(source, sheet_name="reviews", dtype=str).fillna("")
     df = df.apply(lambda column: column.str.strip())
     df = df[(df["text_raw"] != "") | (df["text"] != "")]  # skip rows not filled in yet
