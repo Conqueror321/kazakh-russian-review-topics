@@ -176,6 +176,11 @@ Learning rates were chosen on validation data with seed 1:
 | LSTM | 3e-4: 0.570 | 1e-3: **0.652** | 3e-3: 0.629 |
 | DistilBERT | 2e-5: 0.620 | 3e-5: **0.659** | 5e-5: 0.637 |
 
+```
+.venv/bin/python src/train.py --model lstm --seed 1 --device cpu --lr 3e-4        # and 3e-3
+.venv/bin/python src/train.py --model distilbert --seed 1 --lr 2e-5               # and 5e-5
+```
+
 ## Run
 
 Python 3.12, Apple M4 with 16 GB. The LSTM was trained on the CPU and DistilBERT
