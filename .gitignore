@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.DS_Store
+# Raw copied reviews: may contain personal data
+data/private/
+# Downloaded datasets
+data/raw/
+# Trained weights are too large for GitHub
+results/models/
+# Excel lock files
+~$*
