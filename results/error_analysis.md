@@ -27,7 +27,7 @@ tested by separate experiments.
 | Id | Review | True | Predicted | Cause | Explanation |
 |---|---|---|---|---|---|
 | t110 | Портрет намок при доставке, материал потерял упругость стал болтаться, изображение без яркости. | `delivery` | quality, quality, quality | Damage in transit | The portrait got wet on the way, but most words describe the damaged material. |
-| t106 | Не берите их, они и 3000 не стоят. | `price` | quality, quality, quality | Price in other words | “Не стоят 3000” is a price complaint without “дорого” or a named defect. |
+| t106 | Не берите их, они и 3000 не стоят. | `price` | quality, quality, quality | Price in other words | “Не стоят 3000” names no defect, so the rules give `price`. The case is debatable: a person could also read it as a complaint about quality. |
 | t125 | Шоколад вкусный, но очень дорого, поэтому 3 звезды. | `price` | positive, quality, quality | Praise, then complaint | “Вкусный, но очень дорого”: two seeds choose quality, one follows the praise. |
 | t050 | Разочарована. Банки маленькие, совсем не 1000 мл. Вместо обещанных 119 наклеек для круп и специй пришло всего 56, и только для круп. Описание не … | `wrong_item` | quality, quality, quality | Differs from the description | Volume and number of stickers differ. Training examples are mostly about clothes: colour, size, style. |
 | t034 | Все пришло в полном порядке, за такие деньги хорошая вещь. Брала то, что на диете нельзя — жареное и жирное. Запекаю все в аэрогриле, мясо … | `positive` | quality, quality, quality | Praise with a remark | A long positive review with one small remark about the heating. |
