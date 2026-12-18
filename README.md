@@ -7,6 +7,12 @@ reviews better than an LSTM trained from scratch?
 
 Input: one product review in Kazakh, Russian or a mix. Output: one of 5 topics.
 
+**Answer:** yes. On 150 reviews from kaspi.kz, DistilBERT reaches a macro-F1 of
+0.477 ± 0.033 and the LSTM 0.392 ± 0.009 (mean and standard deviation of 3 seeds).
+Both do much worse than on validation data, see [Results](#results).
+
+[Demo](demo.ipynb) · [Trained weights](https://github.com/Conqueror321/kazakh-russian-review-topics/releases/tag/v1.0) · [Error analysis](results/error_analysis.md) · [All runs](results/experiments.csv)
+
 ## Labeling rules
 
 Written before labeling started. The last nine unclear cases were added or
@@ -118,9 +124,62 @@ any model was trained and is not changed afterwards.
 - The collection table with links and dates is not published. It is available at
   the defense.
 
+## Models
+
+| | LSTM (baseline) | DistilBERT |
+|---|---|---|
+| Start | random weights | `distilbert-base-multilingual-cased` |
+| Tokens | whole words seen at least twice in training | subwords |
+| Architecture | embedding 128, bidirectional LSTM 128, dropout 0.5, linear layer | 6 Transformer layers and a new classification head |
+| Learning rate | 1e-3 | 3e-5 |
+| Epochs | 30 | 8 |
+
+Both use batches of 16, AdamW and cross-entropy loss with class weights, so that
+rare topics count more. The epoch with the best validation macro-F1 is kept. The
+models differ in architecture, tokenization and pretraining, so they are compared
+as two complete solutions.
+
+## Results
+
+| Model | Seeds | Validation macro-F1 | Test macro-F1 | Test accuracy |
+|---|---|---|---|---|
+| LSTM | 3 | 0.632 ± 0.019 | 0.392 ± 0.009 | 0.424 ± 0.014 |
+| DistilBERT | 3 | 0.675 ± 0.018 | **0.477 ± 0.033** | **0.498 ± 0.027** |
+| DistilBERT, pretrained layers frozen | 1 | 0.476 | 0.407 | 0.433 |
+
+DistilBERT minus LSTM: 95% bootstrap interval from 0.015 to 0.150 macro-F1.
+
+| Test macro-F1 | Kazakh (50 reviews) | Russian (50) | Mixed (50) |
+|---|---|---|---|
+| LSTM | 0.398 ± 0.048 | 0.203 ± 0.015 | 0.455 ± 0.049 |
+| DistilBERT | 0.437 ± 0.057 | 0.438 ± 0.009 | 0.482 ± 0.055 |
+
+![Loss curves](results/figures/loss_curves.png)
+
+![Confusion matrices](results/figures/confusion_matrices.png)
+
+- **Why the test score is lower.** The test set comes from another source and
+  contains other problems. In training, delivery complaints are mostly about
+  delays. In the test set 17 of 30 are about items damaged on the way, and
+  DistilBERT finds only 8% of those. Half of the training reviews are `quality`,
+  and both models fall back on it.
+- **What did not work: freezing the pretrained layers.** Validation macro-F1 fell
+  from 0.675 to 0.476. Only the new head is trained then, and the general
+  features of DistilBERT are not enough to separate these topics.
+- **Overfitting.** Validation loss starts to rise after about 4 epochs for
+  DistilBERT and 7 for the LSTM, while training loss goes to zero.
+
+Learning rates were chosen on validation data with seed 1:
+
+| Model | Lower | Used | Higher |
+|---|---|---|---|
+| LSTM | 3e-4: 0.570 | 1e-3: **0.652** | 3e-3: 0.629 |
+| DistilBERT | 2e-5: 0.620 | 3e-5: **0.659** | 5e-5: 0.637 |
+
 ## Run
 
-Python 3.12, Apple M4 (MPS). The code also runs on CUDA and on a CPU.
+Python 3.12, Apple M4 with 16 GB. The LSTM was trained on the CPU and DistilBERT
+on the GPU (MPS). The code also supports CUDA.
 
 ```
 python3.12 -m venv .venv
@@ -132,13 +191,31 @@ python3.12 -m venv .venv
 .venv/bin/python src/train.py --model distilbert-frozen --seed 1
 ```
 
-The main comparison runs `lstm` and `distilbert` with seeds 1, 2 and 3.
-`train.py` refuses to start until `data/test/test.csv` is on GitHub.
+The main comparison runs `lstm` and `distilbert` with seeds 1, 2 and 3. Add
+`--device cpu` to repeat the LSTM numbers exactly. `train.py` refuses to start
+until `data/test/test.csv` is on GitHub.
+
+```
+.venv/bin/python src/evaluate.py results/models/<run>.pt   # test predictions
+.venv/bin/python src/metrics.py                            # every number in Results
+.venv/bin/python src/plots.py                              # both figures
+```
+
+`metrics.py` needs only the saved files in `results/test_predictions`, not a model.
+Its output is in `results/metrics.txt`.
+
+To try a new review, run the single code cell in `demo.ipynb`. It downloads the
+weights (541 MB) on the first run:
+
+```
+.venv/bin/jupyter notebook demo.ipynb
+```
 
 - `split.py` holds out 15% for validation with the same topic shares, seed 42.
   Training reviews that share at least 80% of their words with a validation
   review are removed. It stops if a test review has such a copy in either part.
 - `train.py` keeps the epoch with the best validation macro-F1. Every run,
   including failed ones, is added to `results/experiments.csv`.
-- The same seed gives identical results with `--device cpu`. On a GPU the loss can
-  differ slightly because of rounding.
+- `build_candidates.py` needs the source datasets in `data/raw`. They are not in
+  the repository, but its result, `data/train/candidates.csv`, is.
+- On a GPU the same seed can give slightly different results because of rounding.

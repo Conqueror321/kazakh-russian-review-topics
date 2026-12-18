@@ -1,7 +1,10 @@
 """Main model: a pretrained multilingual DistilBERT with a new classification head."""
 
 from torch import nn
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, logging
+
+logging.set_verbosity_error()  # hide the notice that the new head is not trained yet
+logging.disable_progress_bar()
 
 MODEL_NAME = "distilbert-base-multilingual-cased"
 REVISION = "45c032ab32cc946ad88a166f7cb282f58c753c2e"  # fixed version of the weights

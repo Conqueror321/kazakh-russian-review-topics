@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
@@ -23,6 +24,22 @@ def read_predictions(folder):
         assert seed not in seeds, f"two runs of {model} {seed}"
         seeds[seed] = pd.read_csv(path)
     return runs
+
+
+def difference_interval(better, baseline, repeats=2000):
+    """95% bootstrap interval for the difference in macro-F1, averaged over seeds.
+
+    Test reviews are drawn again with replacement. Both models are scored on the
+    same drawn reviews, so the interval shows how much the result depends on them.
+    """
+    random = np.random.default_rng(0)
+    size = len(next(iter(better.values())))
+    differences = []
+    for _ in range(repeats):
+        rows = random.integers(0, size, size)
+        scores = [np.mean([macro_f1(df.iloc[rows]) for df in seeds.values()]) for seeds in (better, baseline)]
+        differences.append(scores[0] - scores[1])
+    return np.percentile(differences, [2.5, 97.5])
 
 
 def main():
@@ -49,6 +66,8 @@ def main():
                               "macro_f1": values.mean(), "macro_f1_std": values.std()})
 
     print(pd.DataFrame(rows).round(3).to_string(index=False))
+    low, high = difference_interval(runs["distilbert"], runs["lstm"])
+    print(f"\nDistilBERT minus LSTM, 95% interval for macro-F1: {low:.3f} to {high:.3f}")
     print("\nBy language")
     print(pd.DataFrame(languages).round(3).to_string(index=False))
     for model, seeds in runs.items():
